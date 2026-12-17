@@ -17,7 +17,13 @@ uses them.
     (http.user_agent contains "ARTEX-Nuclei-Fingerprint") or
     (http.user_agent contains "ARTEX-CredHunter") or
     (http.user_agent contains "scopeweaver") or
-    (http.user_agent contains "spa-api-recon")
+    (http.user_agent contains "spa-api-recon") or
+    (http.user_agent contains "kartex") or
+    (http.user_agent contains "artex-ai") or
+    (http.user_agent contains "evil-artex") or
+    (http.user_agent contains "4rt3x") or
+    (http.user_agent contains "k1_artex") or
+    (http.user_agent contains "artex_verify_first")
 
 Action: **Block** (add a custom response body, do not echo the reason).
 

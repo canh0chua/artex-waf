@@ -20,8 +20,9 @@ FIX = ROOT / "fixtures"
 UA_BLOCK = ("artex-enrich", "artex-selfupdate", "ARTEX-Nuclei-Fingerprint",
             "ARTEX-CredHunter")
 UA_BLOCK_CONTAINS = ("ArtEx/1.0", "scopeweaver", "spa-api-recon",
-                     "ARTEX' UNION")
-UA_LOG = ("norma/", "ayven")
+                     "kartex", "artex-ai", "evil-artex", "4rt3x", "k1_artex",
+                     "artex_verify_first", "ARTEX' UNION")
+UA_LOG = ("norma/", "ayven", "spectrum")
 PATH_PROBE = re.compile(r"(?i)(\.env$|/etc/shadow|id_rsa|\.aws/credentials|web\.config|\.ssh/|\.git/config)")
 SQL_MARKER = "ARTEX' UNION SELECT 1--"
 
@@ -31,11 +32,11 @@ def classify(req: dict) -> set:
     ua = req.get("headers", {}).get("user-agent", "")
     path = req.get("path", "")
     body = req.get("body", "")
-    if ua.startswith(UA_BLOCK):
+    if any(ua.lower().startswith(s.lower()) for s in UA_BLOCK):
         hits.add("ua-block")
-    if any(s in ua for s in UA_BLOCK_CONTAINS):
+    if any(s.lower() in ua.lower() for s in UA_BLOCK_CONTAINS):
         hits.add("ua-block")
-    if ua.startswith(UA_LOG):
+    if any(s.lower() in ua.lower() for s in UA_LOG):
         hits.add("ua-log")
     if PATH_PROBE.search(path):
         hits.add("secret-probe")

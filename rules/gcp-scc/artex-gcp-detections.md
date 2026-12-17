@@ -96,7 +96,7 @@ Enterprise for Threat Intelligence + named IP lists; preconfigured WAF + rate li
 | # | Purpose | Expression | Action (start) |
 |---|---|---|---|
 | CA1 | Known ARTEX UAs (zero-FP set) | `request.headers['User-Agent'].contains('artex-enrich/1.0')` | deny(403) — promote fast |
-| CA2 | Fork/generic UA family (log first) | `request.headers['User-Agent'].matches('(artex|ArtEx|norma/|scopeweaver|spa-api-recon|ayven|spectrum/)')` | preview |
+| CA2 | Fork/generic UA family (log first) | `request.headers['User-Agent'].matches('(artex|ArtEx|norma/|scopeweaver|spa-api-recon|kartex|artex-ai|evil-artex|4rt3x|k1_artex|artex_verify_first|ayven|spectrum/)')` | preview |
 | CA3 | Secret-path probing | `request.path.matches('.*\\.(env|git|aws|pem|key|sql|bak)$') || request.path.matches('.*(/\\.|\\.well-known/security|wp-content|actuator|\\.env)')` | preview |
 | CA4 | SQLi marker (observed ARTEX probe) | `request.query.contains("ARTEX' UNION SELECT") || request.query.contains('UNION SELECT')` | preview; then swap to `evaluatePreconfiguredWaf('sqli-v422-stable')` |
 

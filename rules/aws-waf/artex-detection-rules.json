@@ -1,44 +1,82 @@
 {
   "Name": "ARTEXAgenticDetection",
   "Scope": "CLOUDFRONT",
-  "Capacity": 60,
+  "Capacity": 85,
   "Rules": [
     {
       "Name": "artex-ua-known",
       "Priority": 1,
-      "Action": { "Block": {} },
+      "Action": {
+        "Block": {}
+      },
       "Statement": {
         "OrStatement": {
           "Statements": [
             {
               "ByteMatchStatement": {
                 "SearchString": "YXJ0ZXgtZW5yaWNo",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ],
                 "PositionalConstraint": "STARTS_WITH"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "bm9ybWEv",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ],
                 "PositionalConstraint": "STARTS_WITH"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "YXJ0ZXgtc2VsZnVwZGF0ZQ==",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ],
                 "PositionalConstraint": "STARTS_WITH"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "QXJ0RXgv",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ],
                 "PositionalConstraint": "CONTAINS"
               }
             }
@@ -58,7 +96,10 @@
         "Count": {},
         "CustomRequestHandling": {
           "InsertHeaders": [
-            { "Name": "X-ARTEX-Signal", "Value": "fork-ua" }
+            {
+              "Name": "X-ARTEX-Signal",
+              "Value": "fork-ua"
+            }
           ]
         }
       },
@@ -68,24 +109,187 @@
             {
               "ByteMatchStatement": {
                 "SearchString": "c2NvcGV3ZWF2ZXI=",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
                 "PositionalConstraint": "CONTAINS"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "c3BhLWFwaS1yZWNvbg==",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ],
                 "PositionalConstraint": "CONTAINS"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "Y3JlZGh1bnRlcg==",
-                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
-                "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXl2ZW4=",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "c3BlY3RydW0=",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "a2FydGV4",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXJ0ZXgtYWk=",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "ZXZpbC1hcnRleA==",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "NHJ0M3g=",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "azFfYXJ0ZXg=",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXJ0ZXhfdmVyaWZ5X2ZpcnN0",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
                 "PositionalConstraint": "CONTAINS"
               }
             }
@@ -105,7 +309,10 @@
         "Count": {},
         "CustomRequestHandling": {
           "InsertHeaders": [
-            { "Name": "X-ARTEX-Signal", "Value": "secret-probe" }
+            {
+              "Name": "X-ARTEX-Signal",
+              "Value": "secret-probe"
+            }
           ]
         }
       },
@@ -115,24 +322,45 @@
             {
               "ByteMatchStatement": {
                 "SearchString": "LmVudg==",
-                "FieldToMatch": { "URIPath" : {} },
-                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "FieldToMatch": {
+                  "URIPath": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ],
                 "PositionalConstraint": "ENDS_WITH"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "L2V0Yy9zaGFkb3c=",
-                "FieldToMatch": { "URIPath": {} },
-                "TextTransformations": [ { "Priority": 0, "Type": "URL_DECODE" } ],
+                "FieldToMatch": {
+                  "URIPath": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
+                  }
+                ],
                 "PositionalConstraint": "CONTAINS"
               }
             },
             {
               "ByteMatchStatement": {
                 "SearchString": "aWRlbnRpdHkvcm9sZQ==",
-                "FieldToMatch": { "URIPath": {} },
-                "TextTransformations": [ { "Priority": 0, "Type": "URL_DECODE" } ],
+                "FieldToMatch": {
+                  "URIPath": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
+                  }
+                ],
                 "PositionalConstraint": "CONTAINS"
               }
             }
@@ -152,15 +380,27 @@
         "Count": {},
         "CustomRequestHandling": {
           "InsertHeaders": [
-            { "Name": "X-ARTEX-Signal", "Value": "sql-marker" }
+            {
+              "Name": "X-ARTEX-Signal",
+              "Value": "sql-marker"
+            }
           ]
         }
       },
       "Statement": {
         "ByteMatchStatement": {
           "SearchString": "QVJURVgnIFVOSU9OIFNFTEVDVCAxLS0=",
-          "FieldToMatch": { "Body": { "OversizeHandling": "CONTINUE" } },
-          "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+          "FieldToMatch": {
+            "Body": {
+              "OversizeHandling": "CONTINUE"
+            }
+          },
+          "TextTransformations": [
+            {
+              "Priority": 0,
+              "Type": "NONE"
+            }
+          ],
           "PositionalConstraint": "CONTAINS"
         }
       },
@@ -173,7 +413,9 @@
     {
       "Name": "artex-enumeration-tempo",
       "Priority": 5,
-      "Action": { "Count": {} },
+      "Action": {
+        "Count": {}
+      },
       "Statement": {
         "RateBasedStatement": {
           "Limit": 300,
@@ -185,24 +427,75 @@
                 {
                   "ByteMatchStatement": {
                     "SearchString": "bG9naW4=",
-                    "FieldToMatch": { "URIPath": {} },
-                    "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
                     "PositionalConstraint": "CONTAINS"
                   }
                 },
                 {
                   "ByteMatchStatement": {
                     "SearchString": "c2VhcmNo",
-                    "FieldToMatch": { "URIPath": {} },
-                    "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
                     "PositionalConstraint": "CONTAINS"
                   }
                 },
                 {
                   "ByteMatchStatement": {
                     "SearchString": "YXBpLw==",
-                    "FieldToMatch": { "URIPath": {} },
-                    "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "Z3JhcGhxbA==",
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "c2V0dXA=",
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
                     "PositionalConstraint": "CONTAINS"
                   }
                 }
@@ -215,6 +508,198 @@
         "SampledRequestsEnabled": true,
         "CloudWatchMetricsEnabled": true,
         "MetricName": "ArtexEnumTempo"
+      }
+    },
+    {
+      "Name": "artex-ja4-tempo",
+      "Priority": 6,
+      "Action": {
+        "Count": {},
+        "CustomRequestHandling": {
+          "InsertHeaders": [
+            {
+              "Name": "X-ARTEX-Signal",
+              "Value": "ja4-tempo"
+            }
+          ]
+        }
+      },
+      "Statement": {
+        "RateBasedStatement": {
+          "AggregateKeyType": "CUSTOM_KEYS",
+          "CustomKeys": [
+            {
+              "JA4Fingerprint": {
+                "FallbackBehavior": "NO_MATCH"
+              }
+            }
+          ],
+          "Limit": 200,
+          "EvaluationWindowSec": 60,
+          "ScopeDownStatement": {
+            "OrStatement": {
+              "Statements": [
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "bG9naW4=",
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "c2VhcmNo",
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "YXBpLw==",
+                    "FieldToMatch": {
+                      "URIPath": {}
+                    },
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "LOWERCASE"
+                      }
+                    ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexJa4Tempo"
+      }
+    },
+    {
+      "Name": "artex-auth-token-in-url",
+      "Priority": 7,
+      "Action": {
+        "Count": {},
+        "CustomRequestHandling": {
+          "InsertHeaders": [
+            {
+              "Name": "X-ARTEX-Signal",
+              "Value": "auth-token-in-url"
+            }
+          ]
+        }
+      },
+      "Statement": {
+        "AndStatement": {
+          "Statements": [
+            {
+              "ByteMatchStatement": {
+                "SearchString": "dG9rZW49",
+                "FieldToMatch": {
+                  "QueryString": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "OrStatement": {
+                "Statements": [
+                  {
+                    "ByteMatchStatement": {
+                      "SearchString": "bG9naW4=",
+                      "FieldToMatch": {
+                        "URIPath": {}
+                      },
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "LOWERCASE"
+                        }
+                      ],
+                      "PositionalConstraint": "CONTAINS"
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "SearchString": "YXV0aA==",
+                      "FieldToMatch": {
+                        "URIPath": {}
+                      },
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "LOWERCASE"
+                        }
+                      ],
+                      "PositionalConstraint": "CONTAINS"
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "SearchString": "b2F1dGg=",
+                      "FieldToMatch": {
+                        "URIPath": {}
+                      },
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "LOWERCASE"
+                        }
+                      ],
+                      "PositionalConstraint": "CONTAINS"
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "SearchString": "c2V0dXA=",
+                      "FieldToMatch": {
+                        "URIPath": {}
+                      },
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "LOWERCASE"
+                        }
+                      ],
+                      "PositionalConstraint": "CONTAINS"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexAuthTokenInUrl"
       }
     }
   ],

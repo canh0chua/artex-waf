@@ -30,7 +30,8 @@ User agents (D0 - cheap, spoofable, still useful as signals):
   other agents; treat as context, not proof)
 - ArtEx/1.0 (Mozilla/5.0 (compatible; ArtEx/1.0)) - WorkOS incident
 - Fork UAs: ARTEX-Nuclei-Fingerprint/1.0, ARTEX-CredHunter/2.0,
-  artex-selfupdate, scopeweaver, Mozilla/5.0 (spa-api-recon), ayven, spectrum
+  artex-selfupdate, scopeweaver, Mozilla/5.0 (spa-api-recon), ayven, spectrum,
+  kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first
 - Behavioral baseline: high-frequency automated requests with sequential
   enumeration against login/search endpoints (Zscaler), machine-tempo
   bursts, iterative retries after blocks
@@ -65,12 +66,12 @@ Behavioral (D2 - durable, spoof-resistant):
 
 ## AWS WAF: ARTEXAgenticDetection rule group
 
-(`rules/aws-waf/artex-detection-rules.json`, 5 rules, ~60 WCU)
+(`rules/aws-waf/artex-detection-rules.json`, 7 rules, ~85 WCU)
 
 | # | Rule | Action | Purpose |
 |---|---|---|---|
 | 1 | artex-ua-known | Block | `artex-enrich/*`, `norma/*`, `artex-selfupdate`, `ArtEx/1.0` - zero-FP strings |
-| 2 | artex-fork-ua | Count -> Block | fork UAs: scopeweaver, spa-api-recon, credhunter - rotates fast, count first |
+| 2 | artex-fork-ua | Count -> Block | fork UAs: scopeweaver, spa-api-recon, credhunter, kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first - rotates fast, count first |
 | 3 | artex-secret-path-probe | Count | `/.env`, `/etc/shadow`, IAM role paths - burst-probing signature |
 | 4 | artex-sqli-marker | Count | S-RM observed `ARTEX' UNION SELECT 1--`, attribution telemetry |
 | 5 | artex-enumeration-tempo | RateBased, Count | 300 req/min scoped to login/search/api paths - the D2 behavioral brake |
@@ -91,7 +92,11 @@ Behavioral (D2 - durable, spoof-resistant):
 
 Attach to the WebACL, ship in Count for 7 days (MalwareMustDie playbook:
 validate against benign data before Block), then flip priorities 1 to
-Block and evaluate the rest weekly against your own traffic peaks.
+Block and evaluate the rest weekly against your own traffic peaks. The
+fork-UA rule (priority 2) is Count-first by design: rebrands rotate fast,
+so read its counts weekly and only promote once you see a stable match
+rate. Rule 6/7 (JA4 tempo + token-in-URL) are new in v2 and cover the
+UA-rotating fork shape - they stay Count for the same 7-day window.
 
 ---
 
@@ -108,7 +113,13 @@ Block and evaluate the rest weekly against your own traffic peaks.
     (http.user_agent contains "ARTEX-Nuclei-Fingerprint") or
     (http.user_agent contains "ARTEX-CredHunter") or
     (http.user_agent contains "scopeweaver") or
-    (http.user_agent contains "spa-api-recon")
+    (http.user_agent contains "spa-api-recon") or
+    (http.user_agent contains "kartex") or
+    (http.user_agent contains "artex-ai") or
+    (http.user_agent contains "evil-artex") or
+    (http.user_agent contains "4rt3x") or
+    (http.user_agent contains "k1_artex") or
+    (http.user_agent contains "artex_verify_first")
 
 Action: **Block** (custom response body, do not echo the reason).
 Note: `norma/` is shared SDK - start in Log on mixed-traffic zones.
@@ -168,7 +179,7 @@ auto-block. Field names assume Splunk CIM; adjust sourcetypes.
 ### 1. Known ARTEX user agents
 
     index=web OR index=waf
-    | regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|ArtEx/1\.0)"
+    | regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|kartex|artex-ai|evil-artex|4rt3x|k1_artex|artex_verify_first|ArtEx/1\.0)"
     | stats count dc(http_user_agent) as uas values(http_user_agent) as ua_list
             min(_time) as first_seen max(_time) as last_seen values(url) as urls by clientip
     | eval duration=last_seen-first_seen
@@ -326,7 +337,7 @@ probes from one IP collapse into one investigation.
 
     service:(web OR api) @http.useragent:("*artex-enrich*" OR
     "*artex-selfupdate*" OR "*ARTEX-Nuclei-Fingerprint*" OR
-    "*ARTEX-CredHunter*" OR "*scopeweaver*" OR "*spa-api-recon*" OR
+    "*ARTEX-CredHunter*" OR "*scopeweaver*" OR "*spa-api-recon*" OR "*kartex*" OR "*artex-ai*" OR "*evil-artex*" OR "*4rt3x*" OR "*k1_artex*" OR "*artex_verify_first*" OR
     "*ArtEx/1.0*")
 
 Group by `@network.client.ip`. Monitor: >5 events / 15 min -> High.
@@ -477,6 +488,7 @@ identities. WAF rules must therefore lean behavioral
 | ARTEX-CredHunter/2.0 | fork | block |
 | scopeweaver, spa-api-recon | ScopeWeaver fork | log (T2) |
 | ayven, spectrum | forks | log |
+| kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first | rebrands / iterators | log |
 | curl/7.88.1, python-requests | generic, JPCERT examples | enrichment only |
 
 ### Machine-tempo thresholds seen in campaign data
@@ -520,13 +532,14 @@ bot management product. The WAF layer is a tempo brake, not a brain.
 
 ## Testing
 
-Fixture harness (`tools/test_fixtures.py`, 12 cases, all pass):
+Fixture harness (`tools/test_fixtures.py`, 20 cases, all pass):
 
     python3 tools/test_fixtures.py
 
 - `fixtures/malicious.json` - artex-enrich probe, norma fetch,
   credhunter fork, .env probe, S-RM SQL marker, WorkOS ArtEx UA,
-  ScopeWeaver fork
+  ScopeWeaver fork, KARTEX/4RT3X/EVIL-ARTEX/ARTEX_verify_first/ARTEX-AI/
+  K1_ARTEX rebrands, ayven/spectrum forks (log-only)
 - `fixtures/benign.json` - Chrome browser, partner API client, SPA
   /env/settings route, curl health check, legit "union station" query
 
