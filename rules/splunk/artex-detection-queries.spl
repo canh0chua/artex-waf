@@ -1,0 +1,158 @@
+# Splunk SPL queries for ARTEX attack-traffic monitoring
+#
+# Targets: web access logs (index=web), WAF logs (index=waf),
+# identity/CloudTrail (index=aws_cloudtrail or MS identity via Add-on),
+# proxy/egress DNS (index=proxy, index=dns).
+# Field names assume Splunk Common Information Model where available;
+# adjust sourcetypes to your environment.
+# Deploy as alert searches (cron */5m to */15m) or as risk rules feeding
+# a "Agentic Offensive Framework" risk object. Correlate, do not
+# auto-block: these are detection queries, enforcement belongs upstream.
+
+# ---------------------------------------------------------------------------
+# 1. Known ARTEX user agents (web + WAF logs)
+# D0 signal: cheap, zero-FP for artex-enrich/ArtEx/1.0; norma/ is shared by
+# other agent SDKs -> keep as notable-with-context, not page-the-oncall.
+index=web OR index=waf
+| regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|ArtEx/1\.0)"
+| stats count dc(http_user_agent) as uas values(http_user_agent) as ua_list
+        min(_time) as first_seen max(_time) as last_seen
+        values(url) as urls by clientip
+| eval duration=last_seen-first_seen
+| sort - count
+# Action: risk(score=50) + notable; Block list upstream if repeated.
+
+# 1b. norma/ UA (shared SDK - context only)
+index=web http_user_agent="norma/*"
+| stats count values(url) as urls by clientip, http_user_agent
+| join clientip [ search index=web earliest=-24h
+  | stats values(clientip) as prior_ips ]
+# Action: risk(score=15) - only escalates when correlated with #2/#3.
+
+# ---------------------------------------------------------------------------
+# 2. Machine-tempo sequential enumeration (D2 behavioral - the durable one)
+# Zscaler: "high-frequency automated requests with sequential enumeration
+# against login/search endpoints". Detect ID-iteration shape: same src,
+# one endpoint class, incrementing numeric parameters.
+index=web sourcetype=access_combined
+| regex uri="(?i)/(login|signin|search|api/)"
+| rex field=uri "(?<base_uri>[^\?]*?)(?<=\d)(\?\S*)?$"
+| streamstats count as seq by clientip base_uri _time
+| eventstats count as burst_count dc(uri) as distinct_uris by clientip
+| where burst_count > 150 AND distinct_uris / burst_count > 0.7
+| stats count as requests values(uri) as sample_uris
+        min(_time) as first max(_time) as last by clientip base_uri
+| eval tempo_per_min = requests / max(1, (last-first)/60)
+| where tempo_per_min > 60
+# Action: risk(score=70). This is the ARTEX signature: >60 req/min on one
+# endpoint class with 70%+ distinct URIs (enumeration, not retry).
+
+# 2b. Same tempo, rotating user agents (spoof-aware variant)
+index=web sourcetype=access_combined
+| bucket _time span=5m
+| stats dc(http_user_agent) as ua_rotation count as requests by clientip _time
+| where ua_rotation >= 4 AND requests > 100
+# Action: risk(score=60). UA rotation at machine speed = deliberate
+# evasion, legitimate clients rarely rotate >2 UA per 5m.
+
+# ---------------------------------------------------------------------------
+# 3. Secret / credential path probing bursts
+index=web
+| regex uri="(?i)(\.env$|/etc/shadow|id_rsa|\.aws/credentials|web\.config|\.ssh/|\.git/config|/\.git/HEAD)"
+| stats count dc(uri) as probes values(uri) as uris by clientip
+| where count > 10
+# Action: risk(score=60) + notable. ARTEX probes these in bursts with
+# rotating UAs; >10 distinct secret paths per src in the window.
+
+# ---------------------------------------------------------------------------
+# 4. Password spray / credential stuffing (identity plane)
+# Microsoft 25 Nov: one source, several principals, AADSTS7000215
+# (invalid-secret) + 7000222 (expired-secret) failures then a success.
+index=aws_cloudtrail sourcetype=aws:cloudtrail
+  eventName=ConsoleLogin OR eventName=AssumeRole
+| stats count as attempts dc(userName) as principals
+        values(eventType) as events by sourceIPAddress
+| where attempts > 20 AND principals > 5
+| join sourceIPAddress [
+  search index=aws_cloudtrail eventName=ConsoleLogin
+  | search "responseElements.ConsoleLogin"="*Success*"
+  | stats count as successes by sourceIPAddress ]
+| where successes > 0
+# Action: risk(score=90) - failures across many principals + any success
+# from same src = spray-then-escalate, the ARTEX cloud pattern.
+
+# 4b. Entra ID variant (requires Splunk Add-on for Microsoft Security)
+index=microsoft_entra
+  status.errorCode IN ("7000215","7000222","50126","50053")
+| stats count as failures dc(userPrincipalName) as principals by ipAddress
+| where failures > 15 AND principals > 3
+| join ipAddress [
+  search index=microsoft_entra SignInLogs status.errorCode=0
+  | stats count as successes by ipAddress ]
+# Action: risk(score=90) + notable, page on success-after-spray.
+
+# ---------------------------------------------------------------------------
+# 5. Cognito anonymous self-registration burst (MMD v1.1.1, Datadog case)
+# SignUp -> ConfirmSignUp -> InitiateAuth/GetId at machine speed, per src.
+index=aws_cloudtrail eventName IN ("SignUp","ConfirmSignUp","InitiateAuth","GetId","GetCredentialsForIdentity")
+  eventSource="cognito-idp.amazonaws.com" OR eventSource="cognito-identity.amazonaws.com"
+| stats count as events dc(eventName) as stages values(userName) as users by sourceIPAddress
+| where stages >= 3 AND events > 20
+# Action: risk(score=65). Anonymous-identity farming for auth-lookalike.
+
+# ---------------------------------------------------------------------------
+# 6. Web shell deployment + incrementing shells (post-exploitation echo)
+index=web sourcetype=access_combined method=POST
+| regex uri="(?i)\.(aspx|jsp|jspx|asp|ashx)$"
+| regex uri="(?i)(upload|uploadfile|attachments|tmp|static|media)"
+| stats count values(uri) as shells by clientip, http_user_agent
+| where count > 3
+# Paired with server-side: short-lived shells with incrementing names
+# (Microsoft 25 Nov marker) - see osquery/YARA rules in MMD-072-2026,
+# WAF sees only the POST traffic.
+# Action: risk(score=85) + notable.
+
+# ---------------------------------------------------------------------------
+# 7. ARTEX marker payloads (attribution telemetry)
+index=web
+| regex _raw="ARTEX' UNION SELECT 1--"
+| stats count by clientip, uri, http_user_agent
+# Action: risk(score=40) - fork-specific; generic SQLi handled by WAF
+# managed rules; this one attributes the operator.
+
+# 7b. Exposed ARTEX console probes (origin response side)
+index=web uri_path="/api/intercept/history" OR uri_path="/setup"
+| regex response="(?i)(artex|intercept)"
+| stats count by clientip, uri_path, status
+# Console endpoints (8787 UI) probed externally = someone enumerating
+# the 1600+ exposed consoles list (Censys).
+
+# ---------------------------------------------------------------------------
+# 8. LLM API egress from your infrastructure (server-side, not WAF)
+# FBI/Zscaler: api.deepseek.com, open.bigmodel.cn, api.x.ai,
+# api.anthropic.com; unexpected outbound = agent loop running inside.
+index=proxy OR index=dns OR sourcetype=pan:traffic
+| regex dest="(?i)(api\.deepseek\.com|open\.bigmodel\.cn|api\.x\.ai|api\.anthropic\.com|api\.openai\.com|webhook\.site)"
+| stats count values(dest) as destinations dc(dest) as dest_count by src_ip
+| where dest_count >= 2
+# Action: risk(score=75) + notable. Multiple distinct LLM/webhook
+# destinations from one internal host = agentic framework beaconing.
+
+# ---------------------------------------------------------------------------
+# 9. WAF enforcement telemetry (correlate with the artex-waf rules)
+index=waf (rule="ARTEXAgenticDetection" OR rule="ArtexUaKnown" OR rule="ArtexEnumTempo")
+| stats count by rule, action, clientip
+| sort - count
+# Action: none directly - feed the dashboards; escalating counts on
+# EnumTempo = the tempo brake is holding, source deserves a block review.
+
+# ---------------------------------------------------------------------------
+# 10. Risk-based correlation (ES/Cumulative - the actual alert)
+# Run as a correlation search over the risk index populated above.
+index=risk risk_object_type="ip"
+  risk_message IN ("*artex*", "*enumeration*", "*secret-path*", "*spray*")
+| stats sum(risk_score) as total_risk dc(analysis_type) as signal_diversity
+        values(risk_message) as signals by risk_object
+| where total_risk >= 100 AND signal_diversity >= 2
+# Action: notable, severity=critical. Two independent signals (e.g. UA
+# match + tempo) beats any single rule; single-signal stays a risk bump.

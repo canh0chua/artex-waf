@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artex-eventbridge-patterns/v1",
+  "title": "ARTEX CloudTrail detections - AWS EventBridge rule patterns",
+  "description": "DEFENSIVE ONLY. Machine-usable EventBridge event patterns for ARTEX post-compromise IAM/activity detections described in artex-guardduty-detections.md. Wire each entry as a dedicated EventBridge rule on the default event bus with a 'detail-type' selector of AWS API Call via CloudTrail. Deployment: A1/A5/A6/A7 -> SNS incident; A3/A4/A8/A9/A10 -> log review first (7-day baseline per MMD-072-2026) then promote.",
+  "patterns": [
+    {
+      "id": "A1",
+      "name": "access-key-created-for-another-user",
+      "risk": 60,
+      "severity_class": "high",
+      "note": "Persistence: key created whose target user differs from the calling identity.",
+      "eventbridge_pattern": {
+        "source": ["aws.iam"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["iam.amazonaws.com"],
+          "eventName": ["CreateAccessKey"]
+        }
+      },
+      "post_filter": "compare detail.requestParameters.userName with detail.userIdentity.userName; alert when they differ"
+    },
+    {
+      "id": "A2",
+      "name": "credential-report-generated",
+      "risk": 60,
+      "severity_class": "medium",
+      "note": "Bulk credential staging for spray/reuse.",
+      "eventbridge_pattern": {
+        "source": ["aws.iam"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["iam.amazonaws.com"],
+          "eventName": ["GetCredentialReport"]
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "name": "bulk-iam-enumeration",
+      "risk": 60,
+      "severity_class": "medium",
+      "note": "Discovery tempo: >20 enumeration calls per 5 minutes by one principal (post-filter aggregation).",
+      "eventbridge_pattern": {
+        "source": ["aws.iam"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["iam.amazonaws.com"],
+          "eventName": ["ListUsers", "ListRoles", "ListPolicies", "GetAccountAuthorizationDetails", "ListAttachedUserPolicies", "ListAccessKeys"]
+        }
+      },
+      "post_filter": "window 5m, group by detail.userIdentity.arn, alert when count > 20"
+    },
+    {
+      "id": "A4",
+      "name": "cross-account-assume-role-burst",
+      "risk": 60,
+      "severity_class": "medium",
+      "note": "Lateral movement: >5 AssumeRole calls to foreign accounts per 15 minutes.",
+      "eventbridge_pattern": {
+        "source": ["aws.sts"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["sts.amazonaws.com"],
+          "eventName": ["AssumeRole"]
+        }
+      },
+      "post_filter": "window 15m, group by detail.userIdentity.arn; compare detail.resources (or requestParameters.roleArn) account id against caller home account; alert when distinct foreign accounts > 5 AND detail.errorCode is absent"
+    },
+    {
+      "id": "A5",
+      "name": "cloudtrail-tampering",
+      "risk": 90,
+      "severity_class": "critical",
+      "note": "FLASH-documented defense evasion; near-zero FP; wire directly to incident channel.",
+      "eventbridge_pattern": {
+        "source": ["aws.cloudtrail"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["cloudtrail.amazonaws.com"],
+          "eventName": ["StopLogging", "DeleteTrail", "UpdateTrail", "DeleteTrailBucketPolicy", "PutEventSelectors"]
+        }
+      }
+    },
+    {
+      "id": "A6",
+      "name": "bucket-made-public",
+      "risk": 75,
+      "severity_class": "high",
+      "note": "Exfil staging: public bucket policy or ACL write. Near-zero FP; wire directly to incident channel.",
+      "eventbridge_pattern": {
+        "source": ["aws.s3"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["s3.amazonaws.com"],
+          "eventName": ["PutBucketPolicy", "PutBucketAcl"]
+        }
+      },
+      "post_filter": "inspect detail.requestParameters.bucketPolicy (string) for \"Principal\":\"*\" or Principal value AllUsers / AuthenticatedUsers"
+    },
+    {
+      "id": "A7",
+      "name": "console-login-without-mfa",
+      "risk": 90,
+      "severity_class": "critical",
+      "note": "Spray success confirmation; near-zero FP in MFA-enforced orgs.",
+      "eventbridge_pattern": {
+        "source": ["aws.signin"],
+        "detail-type": ["AWS Console Sign In via CloudTrail"],
+        "detail": {
+          "eventSource": ["signin.amazonaws.com"],
+          "eventName": ["ConsoleLogin"],
+          "responseElements": {
+            "ConsoleLogin": ["Success"]
+          },
+          "additionalEventData": {
+            "MFAUsed": ["No"]
+          }
+        }
+      },
+      "post_filter": "suppress userUserIdentity types rooted in AWSReservedSSO; optionally require new userAgent or new ASN vs 30-day baseline"
+    },
+    {
+      "id": "A8",
+      "name": "bedrock-invocation-generic-go-ua",
+      "risk": 60,
+      "severity_class": "medium",
+      "note": "ARTEX is a Go toolchain. Count-mode only: correlate with A9 and new-principal baselines before acting.",
+      "eventbridge_pattern": {
+        "source": ["aws.bedrock"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["bedrock.amazonaws.com"],
+          "eventName": ["InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream"]
+        }
+      },
+      "post_filter": "match detail.userIdentity.userAgent beginsWith 'Go-http-client'; exclude known pipeline role ARNs; start as log review"
+    },
+    {
+      "id": "A9",
+      "name": "bedrock-model-enumeration",
+      "risk": 60,
+      "severity_class": "medium",
+      "note": "Pre-cost-harvesting recon: >3 distinct modelIds per 10 minutes.",
+      "eventbridge_pattern": {
+        "source": ["aws.bedrock"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["bedrock.amazonaws.com"],
+          "eventName": ["ListFoundationModels", "GetFoundationModel", "ListFoundationModelAgreement", "InvokeModel"]
+        }
+      },
+      "post_filter": "window 10m, group by detail.userIdentity.arn, alert when distinct modelIds (or distinct eventName+resource) > 3"
+    },
+    {
+      "id": "A10",
+      "name": "secrets-burst-read",
+      "risk": 60,
+      "severity_class": "medium",
+      "note": "Cloud-layer secret-path probing: >15 distinct secret names per 10 minutes.",
+      "eventbridge_pattern": {
+        "source": ["aws.secretsmanager"],
+        "detail-type": ["AWS API Call via CloudTrail"],
+        "detail": {
+          "eventSource": ["secretsmanager.amazonaws.com"],
+          "eventName": ["GetSecretValue", "BatchGetSecretValue", "ListSecrets"]
+        }
+      },
+      "post_filter": "window 10m, group by detail.userIdentity.arn, alert when distinct secret names read > 15; also alert when detail.errorCode is 'AccessDenied' more than 10 times (probing behavior)"
+    }
+  ],
+  "sources": [
+    "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html",
+    "https://docs.aws.amazon.com/guardduty/latest/ug/findings-ai-protection.html",
+    "https://www.ic3.gov/CSA/2026/261113.pdf",
+    "http://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html"
+  ]
+}

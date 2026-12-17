@@ -1,0 +1,66 @@
+[
+  {
+    "name": "artex-enrich probe",
+    "request": {
+      "method": "GET",
+      "path": "/products",
+      "headers": { "user-agent": "artex-enrich/1.0" }
+    },
+    "expect": ["ua-block"]
+  },
+  {
+    "name": "norma fetch",
+    "request": {
+      "method": "GET",
+      "path": "/about",
+      "headers": { "user-agent": "norma/0.4" }
+    },
+    "expect": ["ua-log"]
+  },
+  {
+    "name": "fork credhunter",
+    "request": {
+      "method": "GET",
+      "path": "/api/users/1",
+      "headers": { "user-agent": "ARTEX-CredHunter/2.0" }
+    },
+    "expect": ["ua-block"]
+  },
+  {
+    "name": "env probe",
+    "request": {
+      "method": "GET",
+      "path": "/.env",
+      "headers": { "user-agent": "python-requests/2.34.2" }
+    },
+    "expect": ["secret-probe"]
+  },
+  {
+    "name": "s-rm sql marker",
+    "request": {
+      "method": "POST",
+      "path": "/api/search",
+      "headers": { "user-agent": "Mozilla/5.0 (X11; Linux x86_64)" },
+      "body": "q=ARTEX' UNION SELECT 1--"
+    },
+    "expect": ["sql-marker"]
+  },
+  {
+    "name": "WorkOS ArtEx UA",
+    "request": {
+      "method": "GET",
+      "path": "/dashboard",
+      "headers": { "user-agent": "Mozilla/5.0 (compatible; ArtEx/1.0)" }
+    },
+    "expect": ["ua-block"]
+  },
+  {
+    "name": "ScopeWeaver fork",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": { "user-agent": "Mozilla/5.0 (spa-api-recon)" }
+    },
+    "expect": ["ua-block"]
+  }
+]

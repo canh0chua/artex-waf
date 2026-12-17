@@ -1,0 +1,226 @@
+{
+  "Name": "ARTEXAgenticDetection",
+  "Scope": "CLOUDFRONT",
+  "Capacity": 60,
+  "Rules": [
+    {
+      "Name": "artex-ua-known",
+      "Priority": 1,
+      "Action": { "Block": {} },
+      "Statement": {
+        "OrStatement": {
+          "Statements": [
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXJ0ZXgtZW5yaWNo",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "PositionalConstraint": "STARTS_WITH"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "bm9ybWEv",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "PositionalConstraint": "STARTS_WITH"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXJ0ZXgtc2VsZnVwZGF0ZQ==",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "PositionalConstraint": "STARTS_WITH"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "QXJ0RXgv",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            }
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexUaKnown"
+      }
+    },
+    {
+      "Name": "artex-fork-ua",
+      "Priority": 2,
+      "Action": {
+        "Count": {},
+        "CustomRequestHandling": {
+          "InsertHeaders": [
+            { "Name": "X-ARTEX-Signal", "Value": "fork-ua" }
+          ]
+        }
+      },
+      "Statement": {
+        "OrStatement": {
+          "Statements": [
+            {
+              "ByteMatchStatement": {
+                "SearchString": "c2NvcGV3ZWF2ZXI=",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "c3BhLWFwaS1yZWNvbg==",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "Y3JlZGh1bnRlcg==",
+                "FieldToMatch": { "SingleHeader": { "Name": "user-agent" } },
+                "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            }
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexForkUa"
+      }
+    },
+    {
+      "Name": "artex-secret-path-probe",
+      "Priority": 3,
+      "Action": {
+        "Count": {},
+        "CustomRequestHandling": {
+          "InsertHeaders": [
+            { "Name": "X-ARTEX-Signal", "Value": "secret-probe" }
+          ]
+        }
+      },
+      "Statement": {
+        "OrStatement": {
+          "Statements": [
+            {
+              "ByteMatchStatement": {
+                "SearchString": "LmVudg==",
+                "FieldToMatch": { "URIPath" : {} },
+                "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+                "PositionalConstraint": "ENDS_WITH"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "L2V0Yy9zaGFkb3c=",
+                "FieldToMatch": { "URIPath": {} },
+                "TextTransformations": [ { "Priority": 0, "Type": "URL_DECODE" } ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "aWRlbnRpdHkvcm9sZQ==",
+                "FieldToMatch": { "URIPath": {} },
+                "TextTransformations": [ { "Priority": 0, "Type": "URL_DECODE" } ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            }
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexSecretProbe"
+      }
+    },
+    {
+      "Name": "artex-sqli-marker",
+      "Priority": 4,
+      "Action": {
+        "Count": {},
+        "CustomRequestHandling": {
+          "InsertHeaders": [
+            { "Name": "X-ARTEX-Signal", "Value": "sql-marker" }
+          ]
+        }
+      },
+      "Statement": {
+        "ByteMatchStatement": {
+          "SearchString": "QVJURVgnIFVOSU9OIFNFTEVDVCAxLS0=",
+          "FieldToMatch": { "Body": { "OversizeHandling": "CONTINUE" } },
+          "TextTransformations": [ { "Priority": 0, "Type": "NONE" } ],
+          "PositionalConstraint": "CONTAINS"
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexSqlMarker"
+      }
+    },
+    {
+      "Name": "artex-enumeration-tempo",
+      "Priority": 5,
+      "Action": { "Count": {} },
+      "Statement": {
+        "RateBasedStatement": {
+          "Limit": 300,
+          "AggregateKeyType": "IP",
+          "EvaluationWindowSec": 60,
+          "ScopeDownStatement": {
+            "OrStatement": {
+              "Statements": [
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "bG9naW4=",
+                    "FieldToMatch": { "URIPath": {} },
+                    "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "c2VhcmNo",
+                    "FieldToMatch": { "URIPath": {} },
+                    "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "SearchString": "YXBpLw==",
+                    "FieldToMatch": { "URIPath": {} },
+                    "TextTransformations": [ { "Priority": 0, "Type": "LOWERCASE" } ],
+                    "PositionalConstraint": "CONTAINS"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ArtexEnumTempo"
+      }
+    }
+  ],
+  "VisibilityConfig": {
+    "SampledRequestsEnabled": true,
+    "CloudWatchMetricsEnabled": true,
+    "MetricName": "ARTEXAgenticDetection"
+  }
+}

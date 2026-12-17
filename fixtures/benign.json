@@ -1,0 +1,48 @@
+[
+  {
+    "name": "chrome browser",
+    "request": {
+      "method": "GET",
+      "path": "/products",
+      "headers": { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }
+    },
+    "expect": []
+  },
+  {
+    "name": "partner api client",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records?limit=50",
+      "headers": { "user-agent": "partner-sync/3.2 (ops@example.com)" }
+    },
+    "expect": []
+  },
+  {
+    "name": "spa environment route",
+    "request": {
+      "method": "GET",
+      "path": "/env/settings",
+      "headers": { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" }
+    },
+    "expect": []
+  },
+  {
+    "name": "curl health check",
+    "request": {
+      "method": "GET",
+      "path": "/healthz",
+      "headers": { "user-agent": "curl/8.4.0" }
+    },
+    "expect": []
+  },
+  {
+    "name": "legit sql-ish query",
+    "request": {
+      "method": "POST",
+      "path": "/api/search",
+      "headers": { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+      "body": "q=union+station+select+tickets"
+    },
+    "expect": []
+  }
+]
