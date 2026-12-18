@@ -194,5 +194,174 @@
     "expect": [
       "ua-log"
     ]
+  },
+  {
+    "name": "ARTEX-Ultra rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "artex-ultra/1.0"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "Antifox rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/v2/records",
+      "headers": {
+        "user-agent": "antifox/2.2"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "DITING rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "diting/1.0"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "BaiZe rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "headers": {
+        "user-agent": "baize/0.9"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "ARTEX-CC rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "artex-cc/0.14"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "CodeScan-Artex rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/audit",
+      "headers": {
+        "user-agent": "codescan-artex/1.0"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "ARText rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "artext/0.5"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "ARTEX-advloop fork",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "artex-advloop/0.2"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "WSARTEX rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "wsartex/1.0"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "PRTSeek rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/ctf/search",
+      "headers": {
+        "user-agent": "prtseek/1.2"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "artex-forensics rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "artex-forensics/0.1"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "proofline rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "proofline/1.0"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
+  },
+  {
+    "name": "ARTEX-IOT rebrand",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/records",
+      "headers": {
+        "user-agent": "artex-iot/1.0"
+      }
+    },
+    "expect": [
+      "ua-block"
+    ]
   }
 ]

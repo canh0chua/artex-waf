@@ -14,6 +14,7 @@ Log query:
     service:(web OR api) @http.useragent:("*artex-enrich*" OR
     "*artex-selfupdate*" OR "*ARTEX-Nuclei-Fingerprint*" OR
     "*ARTEX-CredHunter*" OR "*scopeweaver*" OR "*kartex*" OR "*artex-ai*" OR "*evil-artex*" OR "*4rt3x*" OR "*k1_artex*" OR "*artex_verify_first*" OR "*spa-api-recon*" OR
+    "*artex-ultra*" OR "*antifox*" OR "*diting*" OR "*baize*" OR "*artex-cc*" OR "*codescan-artex*" OR "*artext*" OR "*artex-advloop*" OR "*wsartex*" OR "*prtseek*" OR "*artex-forensics*" OR "*proofline*" OR "*artex-iot*" OR
     "*ArtEx/1.0*")
 
 Group by: `@network.client.ip`. Monitor: >5 events in 15 min -> High.

@@ -31,7 +31,9 @@ User agents (D0 - cheap, spoofable, still useful as signals):
 - ArtEx/1.0 (Mozilla/5.0 (compatible; ArtEx/1.0)) - WorkOS incident
 - Fork UAs: ARTEX-Nuclei-Fingerprint/1.0, ARTEX-CredHunter/2.0,
   artex-selfupdate, scopeweaver, Mozilla/5.0 (spa-api-recon), ayven, spectrum,
-  kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first
+  kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first,
+  artex-ultra, antifox, diting, baize, artex-cc, codescan-artex, artext,
+  artex-advloop, wsartex, prtseek, artex-forensics, proofline, artex-iot
 - Behavioral baseline: high-frequency automated requests with sequential
   enumeration against login/search endpoints (Zscaler), machine-tempo
   bursts, iterative retries after blocks
@@ -66,12 +68,12 @@ Behavioral (D2 - durable, spoof-resistant):
 
 ## AWS WAF: ARTEXAgenticDetection rule group
 
-(`rules/aws-waf/artex-detection-rules.json`, 7 rules, ~85 WCU)
+(`rules/aws-waf/artex-detection-rules.json`, 7 rules, ~110 WCU)
 
 | # | Rule | Action | Purpose |
 |---|---|---|---|
 | 1 | artex-ua-known | Block | `artex-enrich/*`, `norma/*`, `artex-selfupdate`, `ArtEx/1.0` - zero-FP strings |
-| 2 | artex-fork-ua | Count -> Block | fork UAs: scopeweaver, spa-api-recon, credhunter, kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first - rotates fast, count first |
+| 2 | artex-fork-ua | Count -> Block | fork UAs (23 tokens; Count-first): scopeweaver, spa-api-recon, credhunter, kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first, artex-ultra, antifox, diting, baize, artex-cc, codescan-artex, artext, artex-advloop, wsartex, prtseek, artex-forensics, proofline, artex-iot - rotates fast, count first |
 | 3 | artex-secret-path-probe | Count | `/.env`, `/etc/shadow`, IAM role paths - burst-probing signature |
 | 4 | artex-sqli-marker | Count | S-RM observed `ARTEX' UNION SELECT 1--`, attribution telemetry |
 | 5 | artex-enumeration-tempo | RateBased, Count | 300 req/min scoped to login/search/api paths - the D2 behavioral brake |
@@ -81,7 +83,7 @@ Behavioral (D2 - durable, spoof-resistant):
     resource "aws_wafv2_rule_group" "artex" {
       name     = "ARTEXAgenticDetection"
       scope    = "CLOUDFRONT"
-      capacity = 60
+      capacity = 110
       # paste rules from rules/aws-waf/artex-detection-rules.json
       visibility_config {
         cloudwatch_metrics_enabled = true
@@ -119,7 +121,20 @@ UA-rotating fork shape - they stay Count for the same 7-day window.
     (http.user_agent contains "evil-artex") or
     (http.user_agent contains "4rt3x") or
     (http.user_agent contains "k1_artex") or
-    (http.user_agent contains "artex_verify_first")
+    (http.user_agent contains "artex_verify_first") or
+    (http.user_agent contains "artex-ultra") or
+    (http.user_agent contains "antifox") or
+    (http.user_agent contains "diting") or
+    (http.user_agent contains "baize") or
+    (http.user_agent contains "artex-cc") or
+    (http.user_agent contains "codescan-artex") or
+    (http.user_agent contains "artext") or
+    (http.user_agent contains "artex-advloop") or
+    (http.user_agent contains "wsartex") or
+    (http.user_agent contains "prtseek") or
+    (http.user_agent contains "artex-forensics") or
+    (http.user_agent contains "proofline") or
+    (http.user_agent contains "artex-iot")
 
 Action: **Block** (custom response body, do not echo the reason).
 Note: `norma/` is shared SDK - start in Log on mixed-traffic zones.
@@ -179,7 +194,7 @@ auto-block. Field names assume Splunk CIM; adjust sourcetypes.
 ### 1. Known ARTEX user agents
 
     index=web OR index=waf
-    | regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|kartex|artex-ai|evil-artex|4rt3x|k1_artex|artex_verify_first|ArtEx/1\.0)"
+    | regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|kartex|artex-ai|evil-artex|4rt3x|k1_artex|artex_verify_first|artex-ultra|antifox|diting|baize|artex-cc|codescan-artex|artext|artex-advloop|wsartex|prtseek|artex-forensics|proofline|artex-iot|ArtEx/1\.0)"
     | stats count dc(http_user_agent) as uas values(http_user_agent) as ua_list
             min(_time) as first_seen max(_time) as last_seen values(url) as urls by clientip
     | eval duration=last_seen-first_seen
@@ -338,6 +353,7 @@ probes from one IP collapse into one investigation.
     service:(web OR api) @http.useragent:("*artex-enrich*" OR
     "*artex-selfupdate*" OR "*ARTEX-Nuclei-Fingerprint*" OR
     "*ARTEX-CredHunter*" OR "*scopeweaver*" OR "*spa-api-recon*" OR "*kartex*" OR "*artex-ai*" OR "*evil-artex*" OR "*4rt3x*" OR "*k1_artex*" OR "*artex_verify_first*" OR
+    "*artex-ultra*" OR "*antifox*" OR "*diting*" OR "*baize*" OR "*artex-cc*" OR "*codescan-artex*" OR "*artext*" OR "*artex-advloop*" OR "*wsartex*" OR "*prtseek*" OR "*artex-forensics*" OR "*proofline*" OR "*artex-iot*" OR
     "*ArtEx/1.0*")
 
 Group by `@network.client.ip`. Monitor: >5 events / 15 min -> High.
@@ -489,6 +505,7 @@ identities. WAF rules must therefore lean behavioral
 | scopeweaver, spa-api-recon | ScopeWeaver fork | log (T2) |
 | ayven, spectrum | forks | log |
 | kartex, artex-ai, evil-artex, 4rt3x, k1_artex, artex_verify_first | rebrands / iterators | log |
+| artex-ultra, antifox, diting, baize, artex-cc, codescan-artex, artext, artex-advloop, wsartex, prtseek, artex-forensics, proofline, artex-iot | rebrands / iterators / rebuilds (2026-12-13..18) | log |
 | curl/7.88.1, python-requests | generic, JPCERT examples | enrichment only |
 
 ### Machine-tempo thresholds seen in campaign data
@@ -532,14 +549,16 @@ bot management product. The WAF layer is a tempo brake, not a brain.
 
 ## Testing
 
-Fixture harness (`tools/test_fixtures.py`, 20 cases, all pass):
+Fixture harness (`tools/test_fixtures.py`, 33 cases, all pass):
 
     python3 tools/test_fixtures.py
 
 - `fixtures/malicious.json` - artex-enrich probe, norma fetch,
   credhunter fork, .env probe, S-RM SQL marker, WorkOS ArtEx UA,
   ScopeWeaver fork, KARTEX/4RT3X/EVIL-ARTEX/ARTEX_verify_first/ARTEX-AI/
-  K1_ARTEX rebrands, ayven/spectrum forks (log-only)
+  K1_ARTEX rebrands, ayven/spectrum forks (log-only), ARTEX-Ultra/Antifox/
+  DITING/BaiZe/ARTEX-CC/CodeScan-Artex/ARText/artex-advloop/WSARTEX/PRTSeek/
+  artex-forensics/proofline/ARTEX-IOT rebrands
 - `fixtures/benign.json` - Chrome browser, partner API client, SPA
   /env/settings route, curl health check, legit "union station" query
 
@@ -568,6 +587,38 @@ GCP (`rules/gcp-scc/`):
 
 Both packs follow the same 7-day monitor/preview playbook. Deployable rule
 files are committed alongside the README; the README is the single reference.
+
+---
+
+## Fork shape (Dec 2026)
+
+Recent forks cluster into a few shapes: English-re-release / translation
+(BaaRai, jiwoochris/artex-global, scopeweaver, bdg9412/artex-ko-plus,
+Ernket/CodeScan-Artex), rebrand/re-skin (kartex, artex-ai, evil-artex,
+4rt3x, k1_artex, artex_verify_first, artex-ultra, antifox, diting,
+baize, artex-cc, artext, artex-advloop, wsartex, prtseek, artex-forensics,
+proofline, artex-iot), from-scratch rebuilds (jdmoore0883/ARTEX-NX,
+kvx07/artex-nova, juhanimerilehto/artex-lite, mcorreiam/artex-robotizeme,
+Xorions/ARTEX-code), and deception-resistant honeypot-handling variants.
+
+All of them ship a distinctive UA token (mostly `artex*`, `*ultra*`,
+`*antifox*`, `*diting*`, `*baize*`, `*cc*`, `*codescan*`, `*forensics*`,
+`proofline`, etc.) and the same hunting tempo. Treat the UA tokens as
+cheap first-line D0 signals and weight the tempo/sequence rules for
+detection. The 2026-12-13..18 batch adds ARTEX-Ultra (markmini1234,
+honeypot-detection variant, 1,046+ stars), antifox (AntiFox-AI, v2.2.0),
+DITING (bluechips-zhao, LLM-driver), BaiZe (Aqr325, RuoJi6-based
+memory/agent improvements), ARTEX-CC (sresarehumantoo, Claude Code
+MCP platform), CodeScan-Artex (Ernket/osaco, code-audit), ARText
+(markzhong88, ARKit-derived), artex-advloop (luoate, loop iterations),
+WSARTEX (willsurpass, multi-agent local panel), PRTSeek
+(Team-intN18-SoybeanSeclab, CTF agent), artex-forensics (darkfibr,
+forensics bundle), proofline (nemo-crypto, mirror), ARTEX-IOT
+(buobo, IOT protocol adapter).
+
+Detection posture: every variant is in Count/log mode here (D0), with no
+fork token validated for Block yet. New forks are added as tokens, not
+as new rules.
 
 ## Status
 

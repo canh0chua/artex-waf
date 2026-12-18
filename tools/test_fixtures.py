@@ -21,7 +21,7 @@ UA_BLOCK = ("artex-enrich", "artex-selfupdate", "ARTEX-Nuclei-Fingerprint",
             "ARTEX-CredHunter")
 UA_BLOCK_CONTAINS = ("ArtEx/1.0", "scopeweaver", "spa-api-recon",
                      "kartex", "artex-ai", "evil-artex", "4rt3x", "k1_artex",
-                     "artex_verify_first", "ARTEX' UNION")
+                     "artex_verify_first", "artex-ultra", "antifox", "diting", "baize", "artex-cc", "codescan-artex", "artext", "artex-advloop", "wsartex", "prtseek", "artex-forensics", "proofline", "artex-iot", "ARTEX' UNION")
 UA_LOG = ("norma/", "ayven", "spectrum")
 PATH_PROBE = re.compile(r"(?i)(\.env$|/etc/shadow|id_rsa|\.aws/credentials|web\.config|\.ssh/|\.git/config)")
 SQL_MARKER = "ARTEX' UNION SELECT 1--"

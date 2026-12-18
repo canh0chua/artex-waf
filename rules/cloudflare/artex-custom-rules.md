@@ -23,7 +23,20 @@ uses them.
     (http.user_agent contains "evil-artex") or
     (http.user_agent contains "4rt3x") or
     (http.user_agent contains "k1_artex") or
-    (http.user_agent contains "artex_verify_first")
+    (http.user_agent contains "artex_verify_first") or
+    (http.user_agent contains "artex-ultra") or
+    (http.user_agent contains "antifox") or
+    (http.user_agent contains "diting") or
+    (http.user_agent contains "baize") or
+    (http.user_agent contains "artex-cc") or
+    (http.user_agent contains "codescan-artex") or
+    (http.user_agent contains "artext") or
+    (http.user_agent contains "artex-advloop") or
+    (http.user_agent contains "wsartex") or
+    (http.user_agent contains "prtseek") or
+    (http.user_agent contains "artex-forensics") or
+    (http.user_agent contains "proofline") or
+    (http.user_agent contains "artex-iot")
 
 Action: **Block** (add a custom response body, do not echo the reason).
 
