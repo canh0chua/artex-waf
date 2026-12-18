@@ -36,7 +36,9 @@ uses them.
     (http.user_agent contains "prtseek") or
     (http.user_agent contains "artex-forensics") or
     (http.user_agent contains "proofline") or
-    (http.user_agent contains "artex-iot")
+    (http.user_agent contains "artex-iot") or
+    (http.user_agent contains "ARTEX-Assessment/1.0") or
+    (http.user_agent contains "artex-update-check")
 
 Action: **Block** (add a custom response body, do not echo the reason).
 

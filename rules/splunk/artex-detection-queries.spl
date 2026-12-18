@@ -14,7 +14,7 @@
 # D0 signal: cheap, zero-FP for artex-enrich/ArtEx/1.0; norma/ is shared by
 # other agent SDKs -> keep as notable-with-context, not page-the-oncall.
 index=web OR index=waf
-| regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|kartex|artex-ai|evil-artex|4rt3x|k1_artex|artex_verify_first|artex-ultra|antifox|diting|baize|artex-cc|codescan-artex|artext|artex-advloop|wsartex|prtseek|artex-forensics|proofline|artex-iot|ArtEx/1\.0)"
+| regex http_user_agent="(?i)(artex-enrich|artex-selfupdate|ARTEX-Nuclei-Fingerprint|ARTEX-CredHunter|scopeweaver|spa-api-recon|kartex|artex-ai|evil-artex|4rt3x|k1_artex|artex_verify_first|artex-ultra|antifox|diting|baize|artex-cc|codescan-artex|artext|artex-advloop|wsartex|prtseek|artex-forensics|proofline|artex-iot|ARTEX-Assessment/1\.0|artex-update-check|ArtEx/1\.0)"
 | stats count dc(http_user_agent) as uas values(http_user_agent) as ua_list
         min(_time) as first_seen max(_time) as last_seen
         values(url) as urls by clientip

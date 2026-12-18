@@ -513,6 +513,40 @@
                 ],
                 "PositionalConstraint": "CONTAINS"
               }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXJ0ZXgtYXNzZXNzbWVudC8xLjA=",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
+            },
+            {
+              "ByteMatchStatement": {
+                "SearchString": "YXJ0ZXgtdXBkYXRlLWNoZWNr",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ],
+                "PositionalConstraint": "CONTAINS"
+              }
             }
           ]
         }
